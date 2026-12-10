@@ -47,7 +47,7 @@ h1{font:700 clamp(30px,4.4vw,44px)/1.05 "Inter Tight",Inter,sans-serif;letter-sp
 .tabs{display:flex;gap:4px;margin-top:20px;overflow-x:auto}
 .tab{background:transparent;border:0;color:#dbe8f5;padding:12px 18px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap;min-height:44px}
 .tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
-.tab .n{display:inline-block;margin-left:6px;background:var(--orange);color:#fff;border-radius:20px;padding:0 8px;font-size:13px}
+.tab .n{display:inline-block;margin-left:6px;background:#b35c00;color:#fff;border-radius:20px;padding:0 8px;font-size:13px}
 .wrap{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px;display:grid;grid-template-columns:290px minmax(0,1fr);gap:28px;align-items:start}
 aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column}
 aside h2{font:600 17px/1.2 "Inter Tight",sans-serif;margin:0}
@@ -64,7 +64,7 @@ aside h2{font:600 17px/1.2 "Inter Tight",sans-serif;margin:0}
 select{font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .btn{border:0;border-radius:10px;padding:12px 18px;font-weight:600;min-height:44px;background:var(--blue2);color:#fff}
 .btn.alt{background:transparent;border:1px solid var(--line);color:var(--ink)}
-.btn.or{background:var(--orange)}
+.btn.or{background:#b35c00}
 .btn:hover{filter:brightness(1.08)}
 .stage{display:grid;gap:16px}
 .card{border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,32px);background:var(--bg);box-shadow:0 1px 0 var(--line),0 10px 30px -22px rgba(15,76,129,.45)}
@@ -108,6 +108,22 @@ code{font-family:"JetBrains Mono",monospace;font-size:.92em;overflow-wrap:anywhe
 .empty{text-align:center;padding:48px 16px;color:var(--mute)}
 .empty h3{color:var(--ink);font:600 22px/1.2 "Inter Tight",sans-serif;margin:0 0 6px}
 .note{font-size:13px;color:var(--mute);margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:7px 14px;font-size:14px;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--blue2);border-color:var(--blue2);color:#fff}
+.xb{background:color-mix(in srgb,var(--orange) 18%,transparent);color:light-dark(#8a4a00,#ffb560);font-weight:600;border-radius:20px;padding:4px 12px;font-size:13px}
+.q code,.steps code,.dn code,.mine code{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+textarea{width:100%;min-height:120px;font:15px/1.5 "JetBrains Mono",ui-monospace,monospace;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);resize:vertical}
+.steps{margin:4px 0 18px;padding-left:1.4em;display:grid;gap:8px}
+.steps li{padding-left:4px}
+.steps li::marker{color:var(--orange);font-weight:700}
+.lbl{font:600 15px/1.2 "Inter Tight",sans-serif;margin:18px 0 8px}
+.mine{background:var(--panel);border-radius:12px;padding:12px 14px;white-space:pre-wrap;font:14px/1.5 "JetBrains Mono",monospace;margin:0 0 6px}
+.dn{border-left:4px solid var(--orange);background:var(--panel);border-radius:0 12px 12px 0;padding:12px 16px;margin-bottom:4px}
+.dn b{display:block;margin-bottom:2px}
+.btn.ok{background:var(--ok)}
+.mark{font-size:13px;font-weight:600}
+.mark.k{color:var(--ok)}.mark.n{color:var(--bad)}
 @media (max-width:860px){
 .wrap{grid-template-columns:minmax(0,1fr)}
 aside{position:static;max-height:none;order:2}
@@ -139,7 +155,8 @@ pre{font-size:13px;padding:12px 14px}
       </div>
     </div>
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" id="tab-test" data-m="test" aria-selected="true">Test</button>
+      <button class="tab" role="tab" id="tab-deep" data-m="deep" aria-selected="true">Chuqur savollar<span class="n" id="nDeep">0</span></button>
+      <button class="tab" role="tab" id="tab-test" data-m="test" aria-selected="false">Test</button>
       <button class="tab" role="tab" id="tab-cards" data-m="cards" aria-selected="false">Kartochkalar</button>
       <button class="tab" role="tab" id="tab-wrong" data-m="wrong" aria-selected="false">Xatolarim<span class="n" id="nWrong">0</span></button>
     </div>
@@ -161,6 +178,7 @@ pre{font-size:13px;padding:12px 14px}
 </div>
 
 <script src="questions.js"></script>
+<script src="deep.js"></script>
 <script>
 {
 const TOPICS = window.TOPICS || [], QS = window.QUESTIONS || [], CARDS = window.CARDS || [];
@@ -170,9 +188,12 @@ const cnt = {};
 const Q = QS.map(([t, q, code, o, a, e]) => { cnt[t] = (cnt[t] || 0); const id = t + "-" + cnt[t]++; return { id, t, q, code, o, a, e }; });
 const byId = Object.fromEntries(Q.map(x => [x.id, x]));
 const C = CARDS.map(([t, f, b, code]) => ({ t, f, b, code }));
+const dcnt = {};
+const D = (window.DEEP || []).map(([t, x, q, steps, code, note]) => { dcnt[t] = dcnt[t] || 0; return { id: "d" + t + "-" + dcnt[t]++, t, x, q, steps, code, note }; });
+const dById = Object.fromEntries(D.map(d => [d.id, d]));
 
 const KEY = "javaQuiz.v1";
-let S = { seen: {}, wrong: [], sel: TOPICS.map(t => t[0]), count: 10 };
+let S = { seen: {}, wrong: [], sel: TOPICS.map(t => t[0]), count: 10, deep: {}, df: "all" };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) S = Object.assign(S, s); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
@@ -182,7 +203,9 @@ const $ = id => document.getElementById(id);
 const stage = $("stage");
 const L = "ABCD";
 
-let mode = "test", run = null, deck = null;
+let mode = "deep", run = null, deck = null, dr = null;
+const fmt = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const deepNeed = () => D.filter(d => S.deep[d.id] === 0).length;
 
 function topicPct(t) {
   let r = 0, n = 0;
@@ -201,14 +224,62 @@ function renderStats() {
   $("sDone").textContent = d + " / " + Q.length;
   $("sPct").textContent = n ? Math.round(r / n * 100) + "%" : "–";
   S.wrong = S.wrong.filter(id => byId[id]);
-  $("sWrong").textContent = S.wrong.length;
+  const need = deepNeed();
+  $("sWrong").textContent = S.wrong.length + need;
   $("nWrong").textContent = S.wrong.length;
+  $("nDeep").textContent = need;
 }
 function setMode(m) {
   mode = m;
   document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.m === m));
-  $("start").textContent = m === "cards" ? "Kartochkalarni aralashtirish" : m === "wrong" ? "Xatolarni qayta ishlash" : "Yangi test boshlash";
-  if (m === "cards") newDeck(); else if (m === "wrong") newRun(true); else newRun(false);
+  $("start").textContent = m === "cards" ? "Kartochkalarni aralashtirish" : m === "wrong" ? "Xatolarni qayta ishlash" : m === "deep" ? "Chuqur savollarni aralashtirish" : "Yangi test boshlash";
+  if (m === "cards") newDeck(); else if (m === "wrong") newRun(true); else if (m === "deep") newDeep(false); else newRun(false);
+}
+
+// ---------- CHUQUR SAVOLLAR ----------
+function newDeep(shuffle) {
+  let list = D.filter(d => S.sel.includes(d.t));
+  if (S.df === "need") list = list.filter(d => S.deep[d.id] === 0);
+  else if (S.df === "extra") list = list.filter(d => d.x);
+  else if (S.df === "new") list = list.filter(d => S.deep[d.id] === undefined);
+  if (shuffle) list = shuf(list);
+  dr = { list, i: 0, open: false, typed: dr ? dr.typed : {} };
+  drawDeep();
+}
+function drawDeep() {
+  const need = D.filter(d => S.sel.includes(d.t) && S.deep[d.id] === 0).length;
+  const fresh = D.filter(d => S.sel.includes(d.t) && S.deep[d.id] === undefined).length;
+  const seg = [["all", "Hammasi"], ["new", "Hali ko'rilmagan (" + fresh + ")"], ["need", "Takrorlash kerak (" + need + ")"], ["extra", "Faqat qo'shimcha"]]
+    .map(([k, n]) => `<button data-df="${k}" aria-pressed="${S.df === k}">${n}</button>`).join("");
+  if (!dr.list.length) {
+    stage.innerHTML = `<div class="seg">${seg}</div><div class="card empty"><h3>${S.df === "need" ? "Takrorlanadigan savol yo'q" : S.sel.length ? "Bu filtrda savol yo'q" : "Mavzu tanlanmagan"}</h3><p>${S.df === "need" ? "\"Takrorlash kerak\" deb belgilagan savollaringiz shu yerga yig'iladi." : "Boshqa filtrni yoki mavzularni tanlang."}</p>${S.sel.length ? "" : `<button class="btn" id="pickAll">Hamma mavzularni tanlash</button>`}</div>`;
+    return;
+  }
+  const d = dr.list[dr.i], typed = dr.typed[d.id] || "", st = S.deep[d.id];
+  stage.innerHTML = `<div class="seg">${seg}</div><article class="card">
+    <div class="meta"><span style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">${d.t}. ${esc(tName[d.t])}</span>${d.x ? `<span class="xb">Qo'shimcha: materialda yo'q, lekin bilish shart</span>` : ""}</span>
+      <span>${st === 1 ? `<span class="mark k">Bilaman</span> · ` : st === 0 ? `<span class="mark n">Takrorlash kerak</span> · ` : ""}${dr.i + 1} / ${dr.list.length}</span></div>
+    <div class="bar"><i style="width:${(dr.i + 1) / dr.list.length * 100}%"></i></div>
+    <h2 class="q">${fmt(d.q)}</h2>
+    ${dr.open ? `
+      ${typed.trim() ? `<div class="lbl">Sizning javobingiz</div><div class="mine">${esc(typed)}</div>` : ""}
+      <div class="lbl">Yechim qadam-baqadam</div>
+      <ol class="steps">${d.steps.map(s => `<li>${fmt(s)}</li>`).join("")}</ol>
+      ${d.code ? `<pre><code>${esc(d.code)}</code></pre>` : ""}
+      ${d.note ? `<div class="dn"><b>Tuzoq / eslatma</b>${fmt(d.note)}</div>` : ""}
+      <div class="nav"><span class="hint">O'zingizni halol baholang</span><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn alt" id="dNeed">Takrorlash kerak</button><button class="btn ok" id="dKnow">Bilardim</button></span></div>`
+    : `
+      <label class="lbl" for="ans" style="display:block">Javobingiz (ixtiyoriy)</label>
+      <textarea id="ans" placeholder="Avval o'zingiz yozing yoki ovoz chiqarib tushuntiring: qanday ishlaydi, qaysi qadamlar, kod qanday bo'ladi...">${esc(typed)}</textarea>
+      <div class="nav"><span class="hint">Ctrl+Enter — yechimni ko'rish</span><button class="btn or" id="dShow">Yechimni ko'rish</button></div>`}
+  </article>
+  <div class="nav"><button class="btn alt" id="dPrev">← Oldingi</button><span class="hint">← → bilan o'ting</span><button class="btn alt" id="dNext">Keyingi →</button></div>`;
+}
+function moveDeep(k) { if (!dr.list.length) return; dr.i = (dr.i + k + dr.list.length) % dr.list.length; dr.open = false; drawDeep(); window.scrollTo({ top: stage.offsetTop - 12 }); }
+function markDeep(v) {
+  const d = dr.list[dr.i]; S.deep[d.id] = v; save(); renderStats();
+  if (S.df === "need" && v === 1 || S.df === "new") { dr.list.splice(dr.i, 1); if (dr.i >= dr.list.length) dr.i = 0; dr.open = false; drawDeep(); }
+  else moveDeep(1);
 }
 
 // ---------- TEST ----------
@@ -299,9 +370,17 @@ $("all").addEventListener("click", () => { S.sel = TOPICS.map(t => t[0]); save()
 $("none").addEventListener("click", () => { S.sel = []; save(); renderTopics(); });
 $("count").value = String(S.count);
 $("count").addEventListener("change", e => { S.count = +e.target.value; save(); });
-$("start").addEventListener("click", () => setMode(mode));
+$("start").addEventListener("click", () => mode === "deep" ? newDeep(true) : setMode(mode));
 stage.addEventListener("click", e => {
   const o = e.target.closest(".opt"); if (o && !o.disabled) return answer(+o.dataset.o);
+  const df = e.target.closest("[data-df]")?.dataset.df;
+  if (df) { S.df = df; save(); return newDeep(false); }
+  const bid = e.target.closest("button")?.id;
+  if (bid === "dShow") { dr.open = true; return drawDeep(); }
+  if (bid === "dKnow") return markDeep(1);
+  if (bid === "dNeed") return markDeep(0);
+  if (bid === "dPrev") return moveDeep(-1);
+  if (bid === "dNext") return moveDeep(1);
   const id = e.target.closest("button")?.id;
   const go = e.target.closest("[data-go]")?.dataset.go;
   if (go) return setMode(go);
@@ -316,6 +395,11 @@ stage.addEventListener("click", e => {
 document.addEventListener("keydown", e => {
   if (e.target.matches("input,select,textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target.closest("button") && (e.key === "Enter" || e.key === " ")) return;
+  if (mode === "deep") {
+    if (e.key === "ArrowRight") moveDeep(1);
+    else if (e.key === "ArrowLeft") moveDeep(-1);
+    return;
+  }
   if (mode === "cards") {
     if (e.key === "ArrowRight") moveCard(1);
     else if (e.key === "ArrowLeft") moveCard(-1);
@@ -330,8 +414,12 @@ document.addEventListener("keydown", e => {
   } else if (e.key === "Enter") { e.preventDefault(); run.i++; drawQ(); }
 });
 
-$("sub").textContent = `${TOPICS.length} mavzu, ${Q.length} savol, ${C.length} kartochka: o'rnatishdan Map'gacha. Har javobdan keyin izohni o'qing.`;
-renderTopics(); renderStats(); newRun(false);
+stage.addEventListener("input", e => { if (e.target.id === "ans" && dr) dr.typed[dr.list[dr.i].id] = e.target.value; });
+stage.addEventListener("keydown", e => {
+  if (e.target.id === "ans" && e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); dr.open = true; drawDeep(); }
+});
+$("sub").textContent = `${TOPICS.length} mavzu: o'rnatishdan Map'gacha. ${D.length} ta chuqur savol (qanday ishlaydi, usiz qanday yoziladi), ${Q.length} ta test, ${C.length} ta kartochka.`;
+renderTopics(); renderStats(); setMode("deep");
 }
 </script>
 </body>
