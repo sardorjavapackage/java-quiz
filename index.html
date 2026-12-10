@@ -45,7 +45,7 @@ h1{font:700 clamp(30px,4.4vw,44px)/1.05 "Inter Tight",Inter,sans-serif;letter-sp
 .stat b{display:block;font:700 26px/1.1 "Inter Tight",sans-serif}
 .stat span{font-size:13px;color:#cfe0f1}
 .tabs{display:flex;gap:4px;margin-top:20px;overflow-x:auto}
-.tab{background:transparent;border:0;color:#dbe8f5;padding:12px 18px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap;min-height:44px}
+.tab{flex:none;background:transparent;border:0;color:#dbe8f5;padding:12px 18px;border-radius:10px 10px 0 0;font-weight:600;white-space:nowrap;min-height:44px}
 .tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
 .tab .n{display:inline-block;margin-left:6px;background:#b35c00;color:#fff;border-radius:20px;padding:0 8px;font-size:13px}
 .wrap{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px;display:grid;grid-template-columns:290px minmax(0,1fr);gap:28px;align-items:start}
@@ -124,16 +124,44 @@ textarea{width:100%;min-height:120px;font:15px/1.5 "JetBrains Mono",ui-monospace
 .btn.ok{background:var(--ok)}
 .mark{font-size:13px;font-weight:600}
 .mark.k{color:var(--ok)}.mark.n{color:var(--bad)}
+.tdet>summary{display:none}
+.tdet .ab{display:contents}
+.tab .sm{display:none}
+.tdet{display:flex;flex-direction:column;min-height:0;flex:1}
 @media (max-width:860px){
 .wrap{grid-template-columns:minmax(0,1fr)}
-aside{position:static;max-height:none;order:2}
-.tl{max-height:360px}
+aside{position:static;max-height:none;padding:0}
+.tdet>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;list-style:none;cursor:pointer;padding:14px 16px;min-height:52px;font:600 16px/1.2 "Inter Tight",sans-serif}
+.tdet>summary::-webkit-details-marker{display:none}
+.tdet>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.tdet[open]>summary::after{transform:rotate(-135deg) translateY(-3px)}
+.tdet>summary .sc{margin-left:auto;font:500 13px/1 Inter,sans-serif;color:var(--mute)}
+.tdet .ab{display:block;padding:0 16px 16px}
+.tl{max-height:50vh}
+aside .ah h2{visibility:hidden}
 .stats{gap:16px}.stat b{font-size:22px}
 }
 @media (max-width:600px){
-.top{padding-top:18px}
-.tab{padding:10px 14px}
-.wrap{padding-top:16px;gap:18px}
+.top{padding:14px 12px 0}
+h1{font-size:26px}
+.sub{display:none}
+.head{flex-direction:column;align-items:stretch;gap:10px}
+.stats{gap:8px;flex-wrap:nowrap;justify-content:space-between}.stat b{font-size:19px}.stat span{font-size:12px;white-space:nowrap}
+.tabs{margin-top:12px;gap:2px;margin-inline:-4px}
+.tab{flex:1 1 auto;padding:10px 8px;font-size:14.5px}
+.tab .lg{display:none}.tab .sm{display:inline}
+.tab .n{margin-left:4px;padding:0 6px;font-size:12px}
+.wrap{padding:12px 12px 32px;gap:14px}
+.card{border-radius:14px;padding:16px 14px}
+.q{font-size:18px}
+.seg{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 12px;padding:0 12px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none}
+.nav .hint{display:none}
+.nav>.btn,.nav>span>.btn{flex:1}
+.nav>span{flex:1;display:flex}
+.fc{min-height:240px}
+.fc .term{margin:18px 0 10px}
 pre{font-size:13px;padding:12px 14px}
 .opt{grid-template-columns:30px minmax(0,1fr);gap:10px;padding:10px 12px}
 }
@@ -155,16 +183,16 @@ pre{font-size:13px;padding:12px 14px}
       </div>
     </div>
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" id="tab-deep" data-m="deep" aria-selected="true">Chuqur savollar<span class="n" id="nDeep">0</span></button>
+      <button class="tab" role="tab" id="tab-deep" data-m="deep" aria-selected="true">Chuqur<span class="lg"> savollar</span><span class="n" id="nDeep">0</span></button>
       <button class="tab" role="tab" id="tab-test" data-m="test" aria-selected="false">Test</button>
-      <button class="tab" role="tab" id="tab-cards" data-m="cards" aria-selected="false">Kartochkalar</button>
+      <button class="tab" role="tab" id="tab-cards" data-m="cards" aria-selected="false"><span class="lg">Kartochkalar</span><span class="sm">Kartalar</span></button>
       <button class="tab" role="tab" id="tab-wrong" data-m="wrong" aria-selected="false">Xatolarim<span class="n" id="nWrong">0</span></button>
     </div>
   </div>
 </header>
 
 <div class="wrap">
-  <aside>
+  <aside><details class="tdet" id="tdet" open><summary>Mavzular va sozlamalar <span class="sc" id="selCnt"></span></summary><div class="ab">
     <div class="ah"><h2>Mavzular</h2><span><button class="link" id="all">Hammasi</button><button class="link" id="none">Tozalash</button></span></div>
     <ul class="tl" id="topics"></ul>
     <div class="cfg">
@@ -173,7 +201,7 @@ pre{font-size:13px;padding:12px 14px}
       <button class="btn" id="start">Yangi test boshlash</button>
       <p class="note">Natijalar shu brauzerda saqlanadi.</p>
     </div>
-  </aside>
+  </div></details></aside>
   <main class="stage" id="stage"></main>
 </div>
 
@@ -215,6 +243,7 @@ function topicPct(t) {
   return n ? Math.round(r / n * 100) : null;
 }
 function renderTopics() {
+  $("selCnt").textContent = S.sel.length + " / " + TOPICS.length + " mavzu";
   $("topics").innerHTML = TOPICS.map(([id, n]) => {
     const p = topicPct(id), tot = Q.filter(q => q.t === id).length;
     return `<li><label><input type="checkbox" id="tp-${id}" value="${id}" ${S.sel.includes(id) ? "checked" : ""}><span>${id}. ${esc(n)}</span><span class="p ${p >= 80 ? "g" : ""}">${p === null ? tot + " ta" : p + "%"}</span></label></li>`;
@@ -373,13 +402,17 @@ document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () =>
 $("topics").addEventListener("change", e => {
   const v = +e.target.value;
   S.sel = e.target.checked ? [...new Set([...S.sel, v])] : S.sel.filter(x => x !== v);
-  save();
+  save(); $("selCnt").textContent = S.sel.length + " / " + TOPICS.length + " mavzu";
 });
 $("all").addEventListener("click", () => { S.sel = TOPICS.map(t => t[0]); save(); renderTopics(); });
 $("none").addEventListener("click", () => { S.sel = []; save(); renderTopics(); });
 $("count").value = String(S.count);
 $("count").addEventListener("change", e => { S.count = +e.target.value; save(); });
-$("start").addEventListener("click", () => mode === "deep" ? newDeep(true) : setMode(mode));
+const phone = matchMedia("(max-width:860px)");
+$("start").addEventListener("click", () => {
+  mode === "deep" ? newDeep(true) : setMode(mode);
+  if (phone.matches) { $("tdet").open = false; stage.scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
 stage.addEventListener("click", e => {
   const o = e.target.closest(".opt"); if (o && !o.disabled) return o.dataset.d !== undefined ? pickDeep(+o.dataset.d) : answer(+o.dataset.o);
   const df = e.target.closest("[data-df]")?.dataset.df;
@@ -428,6 +461,7 @@ document.addEventListener("keydown", e => {
 });
 
 $("sub").textContent = `${TOPICS.length} mavzu: o'rnatishdan Map'gacha. ${D.length} ta chuqur savol (variantli, to'liq yechim bilan), ${Q.length} ta test, ${C.length} ta kartochka.`;
+if (phone.matches) $("tdet").open = false;
 renderTopics(); renderStats(); setMode("deep");
 }
 </script>
