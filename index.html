@@ -178,18 +178,20 @@ pre{font-size:13px;padding:12px 14px}
 </div>
 
 <script src="questions.js"></script>
+<script src="tests.js"></script>
 <script src="deep.js"></script>
+<script src="deep-opts.js"></script>
 <script>
 {
 const TOPICS = window.TOPICS || [], QS = window.QUESTIONS || [], CARDS = window.CARDS || [];
 const tName = Object.fromEntries(TOPICS.map(([id, n]) => [id, n]));
 // stable ids: topic-index within topic
 const cnt = {};
-const Q = QS.map(([t, q, code, o, a, e]) => { cnt[t] = (cnt[t] || 0); const id = t + "-" + cnt[t]++; return { id, t, q, code, o, a, e }; });
+const Q = QS.map(([t, q, code, o, a, e]) => { cnt[t] = (cnt[t] || 0); const id = "q2-" + t + "-" + cnt[t]++; return { id, t, q, code, o, a, e }; });
 const byId = Object.fromEntries(Q.map(x => [x.id, x]));
 const C = CARDS.map(([t, f, b, code]) => ({ t, f, b, code }));
 const dcnt = {};
-const D = (window.DEEP || []).map(([t, x, q, steps, code, note]) => { dcnt[t] = dcnt[t] || 0; return { id: "d" + t + "-" + dcnt[t]++, t, x, q, steps, code, note }; });
+const D = (window.DEEP || []).map(([t, x, q, steps, code, note]) => { dcnt[t] = dcnt[t] || 0; const id = "d" + t + "-" + dcnt[t]++, mc = (window.DEEP_OPTS || {})[id]; return { id, t, x, q, steps, code, note, mc }; });
 const dById = Object.fromEntries(D.map(d => [d.id, d]));
 
 const KEY = "javaQuiz.v1";
@@ -243,7 +245,7 @@ function newDeep(shuffle) {
   else if (S.df === "extra") list = list.filter(d => d.x);
   else if (S.df === "new") list = list.filter(d => S.deep[d.id] === undefined);
   if (shuffle) list = shuf(list);
-  dr = { list, i: 0, open: false, typed: dr ? dr.typed : {} };
+  dr = { list, i: 0, open: false, pick: dr ? dr.pick : {}, ord: dr ? dr.ord : {} };
   drawDeep();
 }
 function drawDeep() {
@@ -255,25 +257,32 @@ function drawDeep() {
     stage.innerHTML = `<div class="seg">${seg}</div><div class="card empty"><h3>${S.df === "need" ? "Takrorlanadigan savol yo'q" : S.sel.length ? "Bu filtrda savol yo'q" : "Mavzu tanlanmagan"}</h3><p>${S.df === "need" ? "\"Takrorlash kerak\" deb belgilagan savollaringiz shu yerga yig'iladi." : "Boshqa filtrni yoki mavzularni tanlang."}</p>${S.sel.length ? "" : `<button class="btn" id="pickAll">Hamma mavzularni tanlash</button>`}</div>`;
     return;
   }
-  const d = dr.list[dr.i], typed = dr.typed[d.id] || "", st = S.deep[d.id];
+  const d = dr.list[dr.i], st = S.deep[d.id], mc = d.mc, pk = dr.pick[d.id];
+  if (mc && !dr.ord[d.id]) dr.ord[d.id] = shuf(mc[1].map((_, k) => k));
+  const opts = mc ? dr.ord[d.id].map((oi, k) => {
+    const done = pk !== undefined, cls = done ? (oi === mc[2] ? "ok" : oi === pk ? "bad" : "dim") : "";
+    return `<button class="opt dopt ${cls}" data-d="${oi}" ${done ? "disabled" : ""}><span class="k">${L[k]}</span><span class="t">${fmt(mc[1][oi])}</span></button>`;
+  }).join("") : "";
   stage.innerHTML = `<div class="seg">${seg}</div><article class="card">
     <div class="meta"><span style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">${d.t}. ${esc(tName[d.t])}</span>${d.x ? `<span class="xb">Qo'shimcha: materialda yo'q, lekin bilish shart</span>` : ""}</span>
       <span>${st === 1 ? `<span class="mark k">Bilaman</span> · ` : st === 0 ? `<span class="mark n">Takrorlash kerak</span> · ` : ""}${dr.i + 1} / ${dr.list.length}</span></div>
     <div class="bar"><i style="width:${(dr.i + 1) / dr.list.length * 100}%"></i></div>
     <h2 class="q">${fmt(d.q)}</h2>
-    ${dr.open ? `
-      ${typed.trim() ? `<div class="lbl">Sizning javobingiz</div><div class="mine">${esc(typed)}</div>` : ""}
+    ${mc ? `<div class="lbl">Avval variantni tanlang: ${fmt(mc[0])}</div><div class="opts">${opts}</div>` : ""}
+    ${pk !== undefined ? `<div class="exp ${pk === mc[2] ? "r" : "w"}"><b>${pk === mc[2] ? "To'g'ri!" : "Noto'g'ri. To'g'ri javob: " + fmt(mc[1][mc[2]])}</b>Quyida to'liq yechim va nazariya.</div>` : ""}
+    ${dr.open || pk !== undefined ? `
       <div class="lbl">Yechim qadam-baqadam</div>
       <ol class="steps">${d.steps.map(s => `<li>${fmt(s)}</li>`).join("")}</ol>
       ${d.code ? `<pre><code>${esc(d.code)}</code></pre>` : ""}
       ${d.note ? `<div class="dn"><b>Tuzoq / eslatma</b>${fmt(d.note)}</div>` : ""}
-      <div class="nav"><span class="hint">O'zingizni halol baholang</span><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn alt" id="dNeed">Takrorlash kerak</button><button class="btn ok" id="dKnow">Bilardim</button></span></div>`
-    : `
-      <label class="lbl" for="ans" style="display:block">Javobingiz (ixtiyoriy)</label>
-      <textarea id="ans" placeholder="Avval o'zingiz yozing yoki ovoz chiqarib tushuntiring: qanday ishlaydi, qaysi qadamlar, kod qanday bo'ladi...">${esc(typed)}</textarea>
-      <div class="nav"><span class="hint">Ctrl+Enter — yechimni ko'rish</span><button class="btn or" id="dShow">Yechimni ko'rish</button></div>`}
+      <div class="nav"><span class="hint">Bahoni o'zgartirish mumkin</span><span style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn alt" id="dNeed">Takrorlash kerak</button><button class="btn ok" id="dKnow">Bilardim</button></span></div>`
+    : `<div class="nav"><span class="hint">Klaviatura: A–D yoki 1–4</span><button class="btn alt" id="dShow">Variantsiz yechimni ko'rish</button></div>`}
   </article>
   <div class="nav"><button class="btn alt" id="dPrev">← Oldingi</button><span class="hint">← → bilan o'ting</span><button class="btn alt" id="dNext">Keyingi →</button></div>`;
+}
+function pickDeep(oi) {
+  const d = dr.list[dr.i]; if (!d || !d.mc || dr.pick[d.id] !== undefined) return;
+  dr.pick[d.id] = oi; S.deep[d.id] = oi === d.mc[2] ? 1 : 0; save(); renderStats(); drawDeep();
 }
 function moveDeep(k) { if (!dr.list.length) return; dr.i = (dr.i + k + dr.list.length) % dr.list.length; dr.open = false; drawDeep(); window.scrollTo({ top: stage.offsetTop - 12 }); }
 function markDeep(v) {
@@ -372,7 +381,7 @@ $("count").value = String(S.count);
 $("count").addEventListener("change", e => { S.count = +e.target.value; save(); });
 $("start").addEventListener("click", () => mode === "deep" ? newDeep(true) : setMode(mode));
 stage.addEventListener("click", e => {
-  const o = e.target.closest(".opt"); if (o && !o.disabled) return answer(+o.dataset.o);
+  const o = e.target.closest(".opt"); if (o && !o.disabled) return o.dataset.d !== undefined ? pickDeep(+o.dataset.d) : answer(+o.dataset.o);
   const df = e.target.closest("[data-df]")?.dataset.df;
   if (df) { S.df = df; save(); return newDeep(false); }
   const bid = e.target.closest("button")?.id;
@@ -398,6 +407,10 @@ document.addEventListener("keydown", e => {
   if (mode === "deep") {
     if (e.key === "ArrowRight") moveDeep(1);
     else if (e.key === "ArrowLeft") moveDeep(-1);
+    else if (dr && dr.list.length) {
+      const d = dr.list[dr.i]; let k = "1234".indexOf(e.key); if (k < 0) k = "abcd".indexOf(e.key.toLowerCase());
+      if (d.mc && dr.pick[d.id] === undefined && k >= 0 && k < d.mc[1].length) { e.preventDefault(); pickDeep(dr.ord[d.id][k]); }
+    }
     return;
   }
   if (mode === "cards") {
@@ -414,11 +427,7 @@ document.addEventListener("keydown", e => {
   } else if (e.key === "Enter") { e.preventDefault(); run.i++; drawQ(); }
 });
 
-stage.addEventListener("input", e => { if (e.target.id === "ans" && dr) dr.typed[dr.list[dr.i].id] = e.target.value; });
-stage.addEventListener("keydown", e => {
-  if (e.target.id === "ans" && e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); dr.open = true; drawDeep(); }
-});
-$("sub").textContent = `${TOPICS.length} mavzu: o'rnatishdan Map'gacha. ${D.length} ta chuqur savol (qanday ishlaydi, usiz qanday yoziladi), ${Q.length} ta test, ${C.length} ta kartochka.`;
+$("sub").textContent = `${TOPICS.length} mavzu: o'rnatishdan Map'gacha. ${D.length} ta chuqur savol (variantli, to'liq yechim bilan), ${Q.length} ta test, ${C.length} ta kartochka.`;
 renderTopics(); renderStats(); setMode("deep");
 }
 </script>
